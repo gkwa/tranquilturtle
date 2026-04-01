@@ -11,7 +11,7 @@ import tranquilturtle.walker as walker
 logger = logging.getLogger(__name__)
 
 
-def _process_file(path: pathlib.Path) -> None:
+def _process_file(path: pathlib.Path, dry_run: bool = False) -> None:
     try:
         content = path.read_text(encoding="utf-8")
     except Exception as exc:
@@ -21,6 +21,9 @@ def _process_file(path: pathlib.Path) -> None:
         logger.debug("skipping already-tagged %s", path)
         return
     if not checks.is_tldr(content):
+        return
+    if dry_run:
+        logger.warning("would tag %s", path)
         return
     logger.info("tagging %s", path)
     tagger.add_tldr_tag(path)
@@ -51,6 +54,12 @@ def main() -> None:
         help="exclude files whose absolute path contains SUBSTRING (repeatable)",
     )
     parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="show which files would be tagged without modifying them",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="count",
@@ -65,4 +74,4 @@ def main() -> None:
 
     root = pathlib.Path(args.directory)
     for path in walker.iter_markdown_files(root, args.excludes):
-        _process_file(path)
+        _process_file(path, dry_run=args.dry_run)
