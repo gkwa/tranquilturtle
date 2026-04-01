@@ -54,6 +54,15 @@ def main() -> None:
         help="exclude files whose absolute path contains SUBSTRING (repeatable)",
     )
     parser.add_argument(
+        "-i",
+        "--include-if-path-contains",
+        action="append",
+        default=[],
+        dest="includes",
+        metavar="SUBSTRING",
+        help="only include files whose absolute path contains SUBSTRING (repeatable)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         default=False,
@@ -73,5 +82,5 @@ def main() -> None:
     logging.basicConfig(stream=sys.stderr, level=level)
 
     root = pathlib.Path(args.directory)
-    for path in walker.iter_markdown_files(root, args.excludes):
+    for path in walker.iter_markdown_files(root, args.excludes, args.includes):
         _process_file(path, dry_run=args.dry_run)

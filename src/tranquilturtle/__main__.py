@@ -1,0 +1,3 @@
+import tranquilturtle
+
+tranquilturtle.main()
