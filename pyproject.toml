@@ -1,0 +1,25 @@
+[project]
+name = "tranquilturtle"
+version = "0.1.0"
+description = "Tag TLDR documents with front matter"
+readme = "README.md"
+authors = [
+    { name = "Taylor Monacelli", email = "taylormonacelli@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+tranquilturtle = "tranquilturtle:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+preview = true
+
+[tool.ruff.lint]
+select = ["F", "E", "W"]
+extend-select = ["I"]
+extend-safe-fixes = ["F401", "F841"]

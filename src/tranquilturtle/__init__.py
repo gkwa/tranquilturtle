@@ -1,0 +1,68 @@
+import argparse
+import importlib.metadata
+import logging
+import pathlib
+import sys
+
+import tranquilturtle.checks as checks
+import tranquilturtle.tagger as tagger
+import tranquilturtle.walker as walker
+
+logger = logging.getLogger(__name__)
+
+
+def _process_file(path: pathlib.Path) -> None:
+    try:
+        content = path.read_text(encoding="utf-8")
+    except Exception as exc:
+        logger.error("failed to read %s: %s", path, exc)
+        return
+    if tagger.already_tagged(content):
+        logger.debug("skipping already-tagged %s", path)
+        return
+    if not checks.is_tldr(content):
+        return
+    logger.info("tagging %s", path)
+    tagger.add_tldr_tag(path)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Tag TLDR documents with front matter"
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {importlib.metadata.version('tranquilturtle')}",
+    )
+    parser.add_argument(
+        "directory",
+        nargs="?",
+        default=".",
+        help="directory to search (default: current directory)",
+    )
+    parser.add_argument(
+        "-e",
+        "--exclude-if-path-contains",
+        action="append",
+        default=[],
+        dest="excludes",
+        metavar="SUBSTRING",
+        help="exclude files whose absolute path contains SUBSTRING (repeatable)",
+    )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="increase verbosity; use multiple times for more output",
+    )
+    args = parser.parse_args()
+
+    log_levels = [logging.WARNING, logging.INFO, logging.DEBUG]
+    level = log_levels[min(args.verbose, len(log_levels) - 1)]
+    logging.basicConfig(stream=sys.stderr, level=level)
+
+    root = pathlib.Path(args.directory)
+    for path in walker.iter_markdown_files(root, args.excludes):
+        _process_file(path)
