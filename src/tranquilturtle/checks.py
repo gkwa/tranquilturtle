@@ -21,7 +21,7 @@ def has_search_links(content: str) -> bool:
 
 
 def has_people_mentioned(content: str) -> bool:
-    return _count_lines_with(content, "tbm=isch") > 2
+    return _count_lines_with(content, "tbm=isch") >= 1
 
 
 CHECKS: list[collections.abc.Callable[[str], bool]] = [
