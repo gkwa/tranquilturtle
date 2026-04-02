@@ -2,10 +2,21 @@
 
 Scans markdown files and tags TLDR-format documents with front matter via islandiguana.
 
+## Prerequisites
+
+islandiguana must be on your PATH.
+
+It is used to mutate front matter on files that already have it.
+
+Install it from [github.com/taylormonacelli/islandiguana](https://github.com/taylormonacelli/islandiguana).
+
 ## Install
 
 ```sh
-# install in editable mode
+# install as a uv tool (puts tranquilturtle on your PATH)
+uv tool install -e .
+
+# or install in editable mode into the system Python
 uv pip install --system -e .
 ```
 
