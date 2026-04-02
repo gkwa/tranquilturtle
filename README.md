@@ -1,6 +1,23 @@
 # tranquilturtle
 
-Scans markdown files and tags TLDR-format documents with front matter via islandiguana.
+Scans a directory of markdown files, detects documents in TLDR format, and tags them with a `tldr` front matter tag via islandiguana.
+
+A file is considered TLDR format if it matches any of these profiles:
+
+- Has a `claude.ai` URL, a `SOURCE_URL:` line, at least 3 Google/YouTube search links, and at least 1 person linked via Google Image Search (`tbm=isch`)
+- Has `SOURCE_URL:` as its first non-blank line
+- Has both a `claude.ai` URL and a `SOURCE_URL:` line anywhere in the file
+
+Once detected, tranquilturtle adds front matter to the file:
+
+```
+---
+tags:
+  - tldr
+---
+```
+
+Files already tagged with `tldr` are skipped.
 
 ## Prerequisites
 
@@ -51,6 +68,9 @@ tranquilturtle -i mysubdir ./notes
 # combine include and exclude
 tranquilturtle -i mysubdir -e .trash ./notes
 
+# tune detection thresholds
+tranquilturtle --min-search-links 5 --min-people 2 ./notes
+
 # verbose output
 tranquilturtle -v ./notes
 
@@ -59,4 +79,20 @@ tranquilturtle -vv ./notes
 
 # show version
 tranquilturtle --version
+```
+
+## Obsidian Vault examples
+
+```sh
+# dry run against the full vault, skipping git and trash directories
+tranquilturtle --dry-run -e .git -e .trash ~/Documents/Obsidian\ Vault
+
+# tag all TLDR docs in the vault
+tranquilturtle -e .git -e .trash ~/Documents/Obsidian\ Vault
+
+# tag only files in a specific subfolder
+tranquilturtle -i "Some Subfolder" ~/Documents/Obsidian\ Vault
+
+# verbose run to see exactly what is being tagged
+tranquilturtle -v -e .git -e .trash ~/Documents/Obsidian\ Vault
 ```
