@@ -11,7 +11,12 @@ import tranquilturtle.walker as walker
 logger = logging.getLogger(__name__)
 
 
-def _process_file(path: pathlib.Path, dry_run: bool = False) -> None:
+def _process_file(
+    path: pathlib.Path,
+    dry_run: bool = False,
+    min_search_links: int = 3,
+    min_people: int = 1,
+) -> None:
     try:
         content = path.read_text(encoding="utf-8")
     except Exception as exc:
@@ -20,7 +25,7 @@ def _process_file(path: pathlib.Path, dry_run: bool = False) -> None:
     if tagger.already_tagged(content):
         logger.debug("skipping already-tagged %s", path)
         return
-    if not checks.is_tldr(content):
+    if not checks.is_tldr(content, min_search_links, min_people):
         return
     if dry_run:
         logger.warning("would tag %s", path)
@@ -63,6 +68,20 @@ def main() -> None:
         help="only include files whose absolute path contains SUBSTRING (repeatable)",
     )
     parser.add_argument(
+        "--min-search-links",
+        type=int,
+        default=3,
+        metavar="N",
+        help="minimum number of Google/YouTube search link lines required (default: 3)",
+    )
+    parser.add_argument(
+        "--min-people",
+        type=int,
+        default=1,
+        metavar="N",
+        help="minimum number of People Mentioned lines required (default: 1)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         default=False,
@@ -83,4 +102,9 @@ def main() -> None:
 
     root = pathlib.Path(args.directory)
     for path in walker.iter_markdown_files(root, args.excludes, args.includes):
-        _process_file(path, dry_run=args.dry_run)
+        _process_file(
+            path,
+            dry_run=args.dry_run,
+            min_search_links=args.min_search_links,
+            min_people=args.min_people,
+        )
