@@ -8,7 +8,7 @@ islandiguana must be on your PATH.
 
 It is used to mutate front matter on files that already have it.
 
-Install it from [github.com/taylormonacelli/islandiguana](https://github.com/taylormonacelli/islandiguana).
+Install it from [github.com/gkwa/islandiguana](https://github.com/gkwa/islandiguana).
 
 ## Install
 
